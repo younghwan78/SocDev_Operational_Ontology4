@@ -9,11 +9,11 @@ KNOWN_QUALIFIERS = {
 
 def test_object_type_counts(bundle):
     c = Counter(o.type for o in bundle.objects)
-    assert c["SoCProject"] == 1
-    assert c["Defect"] == 4
-    assert c["SpecRequirement"] == 4
-    assert c["Milestone"] == 2
-    assert c["IPBlock"] == 2  # ISP v3.2, DPU v2 (data에서 창발, 별도 소스 아님)
+    assert c["SoCProject"] == 5      # Aurora + Nova/Pulse/Titan/Orion
+    assert c["Defect"] == 11
+    assert c["SpecRequirement"] == 8
+    assert c["Milestone"] == 6
+    assert c["IPBlock"] == 3  # ISP v3.2·DPU v2·NPU v4 (data에서 창발, 별도 소스 아님)
 
 
 def test_traceability_backbone(bundle):
@@ -40,8 +40,8 @@ def test_provenance_present(bundle):
 
 def test_ocel_events_object_centric(bundle):
     acts = Counter(e.activity for e in bundle.events)
-    assert acts["defect_found"] == 4          # ip 보유 defect 수
-    assert acts["milestone_gate_review"] == 2
+    assert acts["defect_found"] == 11         # ip 보유 defect 수 (전 프로젝트)
+    assert acts["milestone_gate_review"] == 6
     # 이벤트는 다중 객체 참조(E2O) — 단일 case-id가 아니다
     review = next(e for e in bundle.events if e.activity == "milestone_gate_review"
                   and e.id == "ev:AUR-CS:review")

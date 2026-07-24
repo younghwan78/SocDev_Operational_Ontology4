@@ -23,5 +23,6 @@ def project_board(store: OntologyStore, project_id: str) -> dict[str, Any]:
             "connected_axes": len(connected),
             "total_axes": len(board),
             "verdict_basis": f"{len(connected)}/{len(board)}축 실측 기준",
+            "sample_root": store.sample_requirement(project_id),
         },
     }

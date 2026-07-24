@@ -14,8 +14,8 @@ class SyntheticConnector:
     def __init__(self) -> None:
         self._data = generators.fetch_all()
 
-    def fetch_project(self) -> dict[str, Any]:
-        return self._data["project"]
+    def fetch_projects(self) -> list[dict[str, Any]]:
+        return list(self._data["projects"])
 
     def fetch_issues(self, since: datetime | None = None) -> Iterable[dict[str, Any]]:
         return list(self._data["issues"])

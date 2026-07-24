@@ -14,7 +14,7 @@ class ConfluenceConnector:
         self.token = token
         self.space_key = space_key
 
-    def fetch_project(self) -> dict[str, Any]:
+    def fetch_projects(self) -> list[dict[str, Any]]:
         raise NotImplementedError("사내 P1")
 
     def fetch_issues(self, since: datetime | None = None) -> Iterable[dict[str, Any]]:

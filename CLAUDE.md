@@ -105,10 +105,11 @@ java -Djava.awt.headless=true -jar plantuml.jar -tsvg -charset UTF-8 diagrams/06
 
 - ✅ 이론 리서치, UX 설계(단일+포트폴리오), 클릭 가능한 프로토타입 2종, 다이어그램 6종 완료.
 - ✅ **사내 전환 계획 문서** `internal_docs/`(00~05): 현황·격차·목표 아키텍처·Phase 0~6 실행계획·결정레지스터·Direction A 설계.
-- ✅ **`pipeline/` — Direction A 데이터 파이프라인 스켈레톤 구현 완료 + ①② 확장.** 합성(소스 모양) → 매핑(field-map) →
-  object/link + OCEL 2.0 → **PostgreSQL**(Docker :55433) → 검증쿼리(추적성 재귀CTE·defect 히트맵) +
-  **6축 KPI(def·sch·spec 3/6 실측)** + OCEL export + **FastAPI read-model**(`/project/{id}/board`·evidence, Direction B 진입).
-  uv+Python3.12+Alembic. pytest 43 통과. 사내 전환 = `connectors/jira.py` 구현 + field-map 실값 + DB URL 교체. 상세 `internal_docs/05`.
+- ✅ **`pipeline/` — Direction A 파이프라인 + Direction B/C 확장 구현 완료.** 합성(소스 모양, **5개 프로젝트**) → 매핑(field-map) →
+  object/link + OCEL 2.0 → **PostgreSQL**(Docker :55433) → 6축 KPI(**def·sch·spec 3/6 실측**) +
+  **롤업 4원칙(worst-child·정규화·systemic 탐지·위험순)** + OCEL export + **FastAPI read-model**(`/portfolio`·`/project/{id}/board`·evidence) +
+  **브라우저 UI**(`GET /` — P0/P1 포트폴리오→A0/A1/A4 드릴). systemic: ISP v3.2가 3개 프로젝트에서 리스크→승격(프로토타입 SYSTEMIC[] 재현).
+  uv+Python3.12+Alembic. pytest 47 통과. 사내 전환 = `connectors/jira.py` 구현 + field-map 실값 + DB URL 교체. 상세 `internal_docs/05`. GitHub: younghwan78/SocDev_Operational_Ontology4.
 - ⚠️ **프로토타입·pipeline 데이터는 여전히 합성(synthetic).** 실 Jira/Confluence 미연결. cov/reg/ppa 3축은 랩 데이터(P2)라 미연결.
 - ⚠️ 리서치 검증 단계가 사용량 한도로 일부 조기 종료 → `research_claims.md`의 '단일출처' 항목은 사내 인용 전 원문 확인 권장.
 

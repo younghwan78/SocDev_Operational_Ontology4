@@ -38,6 +38,7 @@ def pages() -> list[dict]:
         {
             "id": "CONF-ISP-8K",
             "type": "page",
+            "projectKey": "AUR",
             "title": "ISP 8K Pipeline Spec",
             "version": {"number": 4, "when": _iso(2026, 6, 10)},
             "history": {
@@ -67,6 +68,7 @@ def pages() -> list[dict]:
         {
             "id": "CONF-DPU",
             "type": "page",
+            "projectKey": "AUR",
             "title": "DPU v2 Display Spec",
             "version": {"number": 2, "when": _iso(2026, 4, 20)},
             "history": {"versions": [
@@ -88,6 +90,7 @@ def _created(key, itype, summary, status, created, reporter, assignee=None, extr
              issuelinks=None, changelog=None):
     fields = {
         "issuetype": {"name": itype},
+        "project": {"key": key.split("-")[0]},  # 다중 프로젝트 belongs_to 근거
         "summary": summary,
         "status": {"name": status},
         "created": created,
@@ -182,5 +185,75 @@ def issues() -> list[dict]:
     return out
 
 
+# ---- 다중 프로젝트 (포트폴리오 롤업 · systemic 탐지용) --------------------------
+# ISP v3.2를 Aurora·Nova·Pulse 3개가 공유 → systemic 승격(프로토타입 SYSTEMIC[] 재현).
+# NPU v4는 Titan 단독 → 승격 안 됨(임계 판별 검증).
+OTHER_SPECS = [
+    {"key": "NOV", "codename": "Nova", "market": "Mobile Flagship", "gate": "ES",
+     "req": ("REQ-NOV-1", "ISP 8K power headroom", "power", "<=1900mW", "ISP v3.2"),
+     "defects": [("NOV-11", "ISP 8K power overshoot", "Major", "simulation", "ISP v3.2", "Open")]},
+    {"key": "PUL", "codename": "Pulse", "market": "IoT / Wearable", "gate": "CS",
+     "req": ("REQ-PUL-1", "ISP always-on capture", "quality", "0 Critical", "ISP v3.2"),
+     "defects": [("PUL-21", "ISP corruption on wake", "Critical", "emulation", "ISP v3.2", "Open")]},
+    {"key": "TIT", "codename": "Titan", "market": "Compute / AI", "gate": "TO",
+     "req": ("REQ-TIT-1", "NPU timing closure", "quality", "0 Critical", "NPU v4"),
+     "defects": [("TIT-31", "NPU timing violation", "Critical", "simulation", "NPU v4", "Open"),
+                 ("TIT-32", "NPU RTL freeze miss", "Critical", "simulation", "NPU v4", "Open"),
+                 ("TIT-33", "NPU coverage hole", "Critical", "simulation", "NPU v4", "Open"),
+                 ("TIT-34", "NPU power spike", "Critical", "simulation", "NPU v4", "Open")],
+     "blocks": ("TIT-40", "TIT-41", "TIT-42")},  # 3-노드 블로킹 체인 → sch 악화
+    {"key": "ORI", "codename": "Orion", "market": "Mobile Flagship", "gate": "MP",
+     "req": ("REQ-ORI-1", "DPU stable display", "latency", "<=16ms", "DPU v2"),
+     "defects": [("ORI-51", "DPU minor tint", "Minor", "simulation", "DPU v2", "Done")]},
+]
+
+
+def _build_project(spec: dict) -> dict:
+    key = spec["key"]
+    project = {"key": key, "codename": spec["codename"], "node": "N4",
+               "market": spec["market"], "gate": spec["gate"]}
+    rk, rtext, rcat, rtgt, rip = spec["req"]
+    page = {
+        "id": f"CONF-{key}", "type": "page", "projectKey": key,
+        "title": f"{spec['codename']} Spec", "version": {"number": 1, "when": _iso(2026, 2, 5)},
+        "history": {"versions": [{"number": 1, "when": _iso(2026, 2, 5), "changed": []}]},
+        "requirements": [{"key": rk, "text": rtext, "category": rcat, "target": rtgt,
+                          "allocated_to": rip, "status": "approved"}],
+        "use_cases": [],
+    }
+    issues: list[dict] = []
+    # 요구 구현 workitem 1개
+    issues.append(_created(f"{key}-1", "Story", f"Implement {rtext}", "In Progress",
+                           _iso(2026, 3, 3), "u_arch", "u_isp",
+                           issuelinks=[_link("implements", rk)]))
+    # 선택적 블로킹 체인 (sch 신호)
+    if spec.get("blocks"):
+        a, b, c = spec["blocks"]
+        issues.append(_created(a, "Task", "Blocking A", "In Progress", _iso(2026, 3, 4), "u_arch", "u_isp",
+                               issuelinks=[_link("blocks", b)]))
+        issues.append(_created(b, "Task", "Blocking B", "To Do", _iso(2026, 3, 5), "u_arch", "u_isp",
+                               issuelinks=[_link("blocks", c)]))
+        issues.append(_created(c, "Task", "Blocking C", "To Do", _iso(2026, 3, 6), "u_arch", "u_isp"))
+    # defects
+    for dk, dsum, sev, stage, ip, dstatus in spec["defects"]:
+        issues.append(_created(dk, "Bug", dsum, dstatus, _iso(2026, 5, 15), "u_verif", "u_isp",
+                               extra={"customfield_10032": sev, "customfield_10041": stage,
+                                      "customfield_10060": ip}))
+    # upcoming 게이트 마일스톤
+    issues.append(_created(f"{key}-GATE", "Milestone", f"{spec['gate']} Gate Review", "Open",
+                           _iso(2026, 1, 10), "u_pm", "u_pm",
+                           extra={"customfield_10050": spec["gate"], "duedate": "2026-09-01",
+                                  "customfield_10070": [rk]}))
+    return {"project": project, "pages": [page], "issues": issues}
+
+
 def fetch_all() -> dict:
-    return {"project": PROJECT, "pages": pages(), "issues": issues()}
+    projects = [PROJECT]
+    all_pages = pages()
+    all_issues = issues()
+    for spec in OTHER_SPECS:
+        built = _build_project(spec)
+        projects.append(built["project"])
+        all_pages.extend(built["pages"])
+        all_issues.extend(built["issues"])
+    return {"projects": projects, "pages": all_pages, "issues": all_issues}

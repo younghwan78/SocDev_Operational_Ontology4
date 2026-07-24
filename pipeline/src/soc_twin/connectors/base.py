@@ -11,8 +11,8 @@ from typing import Any, Iterable, Protocol, runtime_checkable
 
 @runtime_checkable
 class SourceConnector(Protocol):
-    def fetch_project(self) -> dict[str, Any]:
-        """프로젝트/스페이스 서술 (Jira project + Confluence space에 대응)."""
+    def fetch_projects(self) -> list[dict[str, Any]]:
+        """프로젝트/스페이스 서술 목록 (Jira project + Confluence space에 대응)."""
         ...
 
     def fetch_issues(self, since: datetime | None = None) -> Iterable[dict[str, Any]]:

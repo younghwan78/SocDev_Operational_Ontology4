@@ -21,6 +21,10 @@ from .schema import (
     objects,
 )
 
+# created_at이 없는 객체의 attribute valid_from 기본값 — 결정적이어야 멱등 재적재 시
+# (object_id,name,valid_from) PK가 안정되어 속성 중복이 생기지 않는다.
+_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+
 
 class OntologyStore:
     def __init__(self, url: str):
@@ -48,7 +52,7 @@ class OntologyStore:
                     source_id=o.source_id,
                 )
             )
-            vf = o.created_at or now
+            vf = o.created_at or _EPOCH
             for name, value in o.attributes.items():
                 attr_rows.append(dict(object_id=o.id, name=name, value=value, valid_from=vf))
 
@@ -132,24 +136,31 @@ class OntologyStore:
             rows = conn.execute(sql, {"root": root_id, "maxdepth": max_depth}).mappings().all()
         return [dict(r) for r in rows]
 
-    def defect_heatmap(self) -> list[dict[str, Any]]:
-        """Defect --located_in--> IPBlock 별 severity 집계."""
+    def defect_heatmap(self, project_id: str | None = None) -> list[dict[str, Any]]:
+        """Defect --located_in--> IPBlock 별 severity 집계. project_id 주면 그 프로젝트 범위."""
+        proj_join = (
+            "JOIN o2o pb ON pb.from_object = d.id AND pb.qualifier = 'belongs_to' "
+            "AND pb.to_object = :proj"
+            if project_id else ""
+        )
         sql = text(
-            """
+            f"""
             SELECT ip.id AS ip_id,
-                   (sev.value #>> '{}') AS severity,
+                   (sev.value #>> '{{}}') AS severity,
                    count(*) AS n
             FROM o2o l
             JOIN objects d  ON d.id = l.from_object AND d.type = 'Defect'
+            {proj_join}
             JOIN objects ip ON ip.id = l.to_object AND ip.type = 'IPBlock'
             LEFT JOIN object_attributes sev ON sev.object_id = d.id AND sev.name = 'severity'
             WHERE l.qualifier = 'located_in'
-            GROUP BY ip.id, (sev.value #>> '{}')
+            GROUP BY ip.id, (sev.value #>> '{{}}')
             ORDER BY ip.id, severity
             """
         )
+        params = {"proj": project_id} if project_id else {}
         with self.engine.connect() as conn:
-            return [dict(r) for r in conn.execute(sql).mappings().all()]
+            return [dict(r) for r in conn.execute(sql, params).mappings().all()]
 
     def open_defect_severities(self, project_id: str) -> dict[str, int]:
         """def축 입력 — 프로젝트의 open(=미완료) Defect severity 카운트."""
@@ -256,11 +267,60 @@ class OntologyStore:
         with self.engine.connect() as conn:
             return [dict(r) for r in conn.execute(sql).mappings().all()]
 
+    def sample_requirement(self, project_id: str) -> str | None:
+        """프로젝트의 대표 요구 1건 (A4 근거 기본 root)."""
+        sql = text(
+            """
+            SELECT req.id FROM objects req
+            JOIN o2o bl ON bl.from_object = req.id AND bl.qualifier = 'belongs_to'
+                        AND bl.to_object = :proj
+            WHERE req.type = 'SpecRequirement' ORDER BY req.id LIMIT 1
+            """
+        )
+        with self.engine.connect() as conn:
+            return conn.execute(sql, {"proj": project_id}).scalar_one_or_none()
+
     def project_summary(self, project_id: str) -> dict[str, Any] | None:
         for p in self.list_projects():
             if p["id"] == project_id:
                 return p
         return None
+
+    def systemic_ip_risks(self, min_projects: int = 2) -> list[dict[str, Any]]:
+        """R3 systemic — 공용 IPBlock이 ≥min_projects 프로젝트에서 open Critical/Major defect."""
+        sql = text(
+            """
+            SELECT ip.id AS ip_id,
+                   count(DISTINCT proj.to_object) AS project_count,
+                   array_agg(DISTINCT proj.to_object) AS projects,
+                   bool_or((sev.value #>> '{}') = 'Critical') AS has_critical
+            FROM o2o loc
+            JOIN objects ip ON ip.id = loc.to_object AND ip.type = 'IPBlock'
+            JOIN objects d  ON d.id = loc.from_object AND d.type = 'Defect'
+            JOIN o2o proj ON proj.from_object = d.id AND proj.qualifier = 'belongs_to'
+            LEFT JOIN object_attributes sev ON sev.object_id = d.id AND sev.name = 'severity'
+            LEFT JOIN object_attributes st  ON st.object_id  = d.id AND st.name = 'status'
+            WHERE loc.qualifier = 'located_in'
+              AND (sev.value #>> '{}') IN ('Critical', 'Major')
+              AND coalesce(st.value #>> '{}', '') NOT IN ('Done', 'Closed', 'Resolved')
+            GROUP BY ip.id
+            HAVING count(DISTINCT proj.to_object) >= :minproj
+            ORDER BY project_count DESC, ip.id
+            """
+        )
+        labels = self.labels()
+        with self.engine.connect() as conn:
+            rows = conn.execute(sql, {"minproj": min_projects}).mappings().all()
+        out = []
+        for r in rows:
+            out.append({
+                "ip": r["ip_id"],
+                "label": labels.get(r["ip_id"], r["ip_id"]),
+                "severity": "critical" if r["has_critical"] else "serious",
+                "project_count": r["project_count"],
+                "projects": [labels.get(p, p) for p in r["projects"]],
+            })
+        return out
 
     # ---- OCEL export sources -------------------------------------------------
     def export_rows(self) -> dict[str, list[dict[str, Any]]]:

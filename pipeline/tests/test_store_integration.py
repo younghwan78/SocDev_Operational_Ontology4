@@ -7,9 +7,9 @@ from soc_twin.pipeline import PROJECT_ID
 
 def test_counts(loaded_store):
     c = loaded_store.counts()
-    assert c["objects"] == 25
-    assert c["o2o_links"] == 49
-    assert c["events"] == 30
+    assert c["objects"] == 56       # 5개 프로젝트
+    assert c["o2o_links"] == 118
+    assert c["events"] == 63
 
 
 def test_neighborhood_recursive_cte(loaded_store):
@@ -21,11 +21,14 @@ def test_neighborhood_recursive_cte(loaded_store):
 
 
 def test_defect_heatmap(loaded_store):
-    raw = loaded_store.defect_heatmap()
-    crit = {(r["ip_id"]) for r in raw if r["severity"] == "Critical" and r["n"] > 0}
-    assert "ip:isp-v3-2" in crit
+    # 프로젝트 범위(Aurora): ISP v3.2 Critical == 2
+    raw = loaded_store.defect_heatmap("proj:aur")
     isp_crit = sum(r["n"] for r in raw if r["ip_id"] == "ip:isp-v3-2" and r["severity"] == "Critical")
     assert isp_crit == 2
+    # 글로벌(공용 IP): Aurora 2 + Pulse 1 = 3
+    g = loaded_store.defect_heatmap()
+    g_crit = sum(r["n"] for r in g if r["ip_id"] == "ip:isp-v3-2" and r["severity"] == "Critical")
+    assert g_crit == 3
 
 
 def test_def_axis_serious(loaded_store):
@@ -49,11 +52,13 @@ def test_idempotent_reload(loaded_store):
     from soc_twin.pipeline import build_bundle
     from soc_twin.connectors.synthetic import SyntheticConnector
     loaded_store.load(build_bundle(SyntheticConnector()))  # 재적재
-    assert loaded_store.counts()["objects"] == 25  # 중복 없음
+    assert loaded_store.counts()["objects"] == 56          # 객체 중복 없음
+    # 속성도 중복 없어야 함(valid_from 결정적) — 아니면 list_projects가 곱해진다
+    assert len(loaded_store.list_projects()) == 5
 
 
 def test_ocel_export_valid(loaded_store):
     from soc_twin.ocel.builder import build_ocel
     ocel = build_ocel(loaded_store.export_rows())
     assert validate_structure(ocel) == []
-    assert len(ocel["events"]) == 30
+    assert len(ocel["events"]) == 63

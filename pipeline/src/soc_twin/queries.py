@@ -13,9 +13,9 @@ def traceability(store: OntologyStore, root_id: str, max_depth: int = 2) -> dict
             "edges": edges, "labels": labels}
 
 
-def defect_heatmap(store: OntologyStore) -> list[dict[str, Any]]:
-    """IPBlock별 severity pivot (crit/major/minor)."""
-    raw = store.defect_heatmap()
+def defect_heatmap(store: OntologyStore, project_id: str | None = None) -> list[dict[str, Any]]:
+    """IPBlock별 severity pivot (crit/major/minor). project_id 주면 그 프로젝트 범위."""
+    raw = store.defect_heatmap(project_id)
     labels = store.labels()
     pivot: dict[str, dict[str, Any]] = {}
     for r in raw:

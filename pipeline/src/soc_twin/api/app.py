@@ -36,6 +36,13 @@ def projects() -> list[dict]:
     return _store.list_projects()
 
 
+@app.get("/portfolio")
+def portfolio() -> dict:
+    """P0/P1 — worst-child 롤업 posture + 프로젝트 매트릭스 + systemic 패널."""
+    from ..kpi.rollup import portfolio_summary
+    return portfolio_summary(_store)
+
+
 @app.get("/project/{project_id}/board")
 def board(project_id: str) -> dict:
     if _store.project_summary(project_id) is None:
@@ -50,4 +57,4 @@ def evidence(project_id: str, root: str = "REQ-ISP-001", depth: int = 2) -> dict
 
 @app.get("/project/{project_id}/defect-heatmap")
 def heatmap(project_id: str) -> list[dict]:
-    return defect_heatmap(_store)
+    return defect_heatmap(_store, project_id)

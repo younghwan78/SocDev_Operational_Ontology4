@@ -15,8 +15,8 @@ class JiraConnector:
         self.token = token
         self.project_key = project_key
 
-    def fetch_project(self) -> dict[str, Any]:
-        raise NotImplementedError("사내 P1: GET /rest/api/3/project/{key} + Confluence space")
+    def fetch_projects(self) -> list[dict[str, Any]]:
+        raise NotImplementedError("사내 P1: GET /rest/api/3/project + Confluence space")
 
     def fetch_issues(self, since: datetime | None = None) -> Iterable[dict[str, Any]]:
         # 사내 P1: GET /rest/api/3/search?jql=project=... updated>=since  (webhook 우선, 폴링 fallback)

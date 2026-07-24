@@ -30,16 +30,17 @@ uv run pytest                          # 회귀 테스트 (43 passed)
 
 | endpoint | 대응 altitude |
 |---|---|
-| `GET /projects` | 포트폴리오 목록 |
+| `GET /portfolio` | P0/P1 — worst-child 롤업 posture + 프로젝트 매트릭스 + systemic 패널 |
+| `GET /projects` | 프로젝트 목록 |
 | `GET /project/{id}/board` | A0/A1 — posture(연결축 worst-child) + 6축 |
 | `GET /project/{id}/evidence?root=&depth=` | A4 — 추적성 이웃 |
-| `GET /project/{id}/defect-heatmap` | 품질 히트맵 |
+| `GET /project/{id}/defect-heatmap` | 품질 히트맵(프로젝트 범위) |
 
-프론트 전환: 프로토타입 `PROJECTS[]`를 `GET /project/{id}/board` 응답으로 교체(상태머신·렌더 재사용).
+프론트 전환: 프로토타입 `PROJECTS[]`를 `GET /portfolio`·`/project/{id}/board` 응답으로 교체(상태머신·렌더 재사용).
 
 **브라우저 UI (실데이터 read-only)**: `soc-twin serve` 후 <http://127.0.0.1:8099/> — API-연결 프론트
-`app/index.html`이 A0 판정·A1 6축 상황판·A4 추적성 이웃·defect 히트맵을 실 파이프라인 데이터로 렌더.
-원본 `../prototypes/*.html`은 자립형 오프라인 데모로 별도 보존(무의존성 유지).
+`app/index.html`이 **P0/P1 포트폴리오(판정·systemic·위험순 매트릭스) → 프로젝트 A0/A1/A4 드릴**을 실 파이프라인
+데이터로 렌더(색맹 안전·다크모드). 원본 `../prototypes/*.html`은 자립형 오프라인 데모로 별도 보존(무의존성 유지).
 
 사내 전환 시 바뀌는 것: `connectors/jira.py`·`confluence.py` 구현 + `config/field_map.<project>.yaml`
 실값 + `.env`의 DB 호스트. 매핑·OCEL·스키마·쿼리·KPI는 불변.

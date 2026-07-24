@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SoC Dev Twin — 포트폴리오(다중 프로젝트) UX 검토 & 데모 시나리오</title>
+<style>
+:root{
+  --bg:#ffffff;--fg:#1a2130;--muted:#5b6470;--line:#dde3ea;
+  --accent:#1f5fa8;--accent-bg:#eef4fb;--warn-bg:#fdf3e7;--warn-line:#e0a95e;
+  --ok-bg:#eef7f0;--ok-line:#7dbf98;--bad-bg:#fbeaea;--bad-line:#d99;--code-bg:#f4f6f8;--th-bg:#f0f3f7;
+  --crit:#d03b3b;--ser:#d0662f;--warn:#c98500;--good:#0ca30c;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14181f;--fg:#e4e8ee;--muted:#9aa4b2;--line:#2c3440;
+    --accent:#6ea8dc;--accent-bg:#1c2735;--warn-bg:#2e2417;--warn-line:#8a6a35;
+    --ok-bg:#182620;--ok-line:#2f5a3f;--bad-bg:#301618;--bad-line:#6b3336;--code-bg:#1c222b;--th-bg:#1d2430;
+    --crit:#e75c5c;--ser:#e58a55;--warn:#e0a02b;--good:#33b533;}
+  .diagram{background:#f5f7fa;border-radius:8px;}
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Pretendard','Noto Sans KR','Apple SD Gothic Neo',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.65;font-size:15px;}
+.layout{display:flex;max-width:1360px;margin:0 auto;}
+nav{width:270px;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;padding:26px 16px;border-right:1px solid var(--line);font-size:13.5px;}
+nav a{display:block;color:var(--muted);text-decoration:none;padding:4px 8px;border-radius:6px;}
+nav a:hover{background:var(--accent-bg);color:var(--accent);}
+nav .h{font-weight:700;color:var(--fg);margin-top:12px;}
+main{flex:1;min-width:0;padding:34px 46px 90px;}
+h1{font-size:25px;line-height:1.35;margin:.1em 0 .3em;}
+h2{font-size:20px;margin:2.2em 0 .6em;padding-bottom:.3em;border-bottom:2px solid var(--line);}
+h3{font-size:16px;margin:1.5em 0 .5em;color:var(--accent);}
+h2 .no,h3 .no{color:var(--accent);margin-right:.4em;}
+p{margin:.5em 0 .9em;}
+table{border-collapse:collapse;width:100%;margin:.8em 0 1.2em;font-size:13.5px;}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}
+th{background:var(--th-bg);font-weight:600;}
+code{font-family:'JetBrains Mono',Consolas,monospace;font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:4px;}
+.meta{color:var(--muted);font-size:13px;margin-bottom:1.4em;}
+.callout{border-left:4px solid var(--accent);background:var(--accent-bg);padding:11px 16px;margin:1em 0;border-radius:0 8px 8px 0;}
+.warn{border-left:4px solid var(--warn-line);background:var(--warn-bg);padding:11px 16px;margin:1em 0;border-radius:0 8px 8px 0;}
+.good{border-left:4px solid var(--ok-line);background:var(--ok-bg);padding:11px 16px;margin:1em 0;border-radius:0 8px 8px 0;}
+.diagram{margin:1.2em 0;padding:12px;border:1px solid var(--line);border-radius:8px;overflow-x:auto;}
+.diagram svg{max-width:100%;height:auto;}
+.cap{font-size:12.5px;color:var(--muted);margin-top:6px;}
+.tldr{background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:16px 20px;margin:.5em 0 1.5em;font-size:15.5px;line-height:1.6}
+.tldr b{color:var(--accent)}
+.alt-stack{display:flex;flex-direction:column;gap:7px;margin:1.2em 0}
+.alt{display:grid;grid-template-columns:60px 1fr;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.alt .lv{display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;padding:10px 4px;text-align:center}
+.alt .bd{padding:11px 15px}
+.alt .bd .t{font-weight:700;font-size:14.5px;display:flex;gap:9px;align-items:baseline;flex-wrap:wrap}
+.alt .bd .t .time{font-size:11.5px;font-weight:700;color:var(--muted);background:var(--code-bg);padding:1px 7px;border-radius:5px}
+.alt .bd .q{font-size:13px;color:var(--fg);margin-top:3px}.alt .bd .q b{color:var(--accent)}
+.alt .bd .d{font-size:12px;color:var(--muted);margin-top:4px}
+.altP .lv{background:#2b6cb0}.altP2 .lv{background:#3f7fc0}
+.alt0 .lv{background:#5b6470}.alt1 .lv{background:var(--accent)}.alt2 .lv{background:var(--warn)}.alt3 .lv{background:var(--ser)}.alt4 .lv{background:#6b7686}
+.tier-div{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:1px;margin:8px 0 2px;text-transform:uppercase}
+.step{border:1px solid var(--line);border-radius:12px;padding:0;margin:12px 0;overflow:hidden;background:var(--bg)}
+.step-h{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface,#f7f9fc);border-bottom:1px solid var(--line)}
+.step-n{width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;flex-shrink:0}
+.step-h .st{font-weight:700;font-size:15px}
+.step-h .sa{margin-left:auto;font-size:11px;font-weight:800;color:var(--accent);background:var(--accent-bg);padding:2px 9px;border-radius:6px}
+.step-b{padding:13px 16px}
+.step-b .see{font-size:12.5px;color:var(--muted);margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.step-b .see b{color:var(--fg)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1em 0}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}nav{display:none}main{padding:20px 16px 60px}}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
+.card.bad{border-color:var(--bad-line);background:var(--bad-bg)}.card.good{border-color:var(--ok-line);background:var(--ok-bg)}
+.card h4{margin:0 0 7px;font-size:14px}
+.card.bad h4::before{content:"✕ ";color:var(--crit);font-weight:800}.card.good h4::before{content:"✓ ";color:var(--good);font-weight:800}
+.chk{list-style:none;padding:0;margin:.6em 0}
+.chk li{padding:6px 0 6px 28px;position:relative;border-bottom:1px dashed var(--line);font-size:13.5px}
+.chk li::before{content:"☐";position:absolute;left:4px;top:5px;color:var(--accent);font-size:15px}
+.persona-tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 8px;border-radius:6px;background:var(--accent-bg);color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <div class="h">목차</div>
+  <a href="#tldr">TL;DR</a>
+  <a class="h" href="#s1">1. 검토: 단일→다중 갭</a>
+  <a class="h" href="#s2">2. 롤업 4원칙</a>
+  <a class="h" href="#s3">3. 확장 고도 사다리</a>
+  <a class="h" href="#s4">4. 데모 시나리오 (5-step)</a>
+  <a class="h" href="#s5">5. 페르소나별 진입</a>
+  <a class="h" href="#s6">6. 사용자 파악 흐름</a>
+  <a class="h" href="#s7">7. 안티패턴 (다중)</a>
+  <a class="h" href="#s8">8. 프로토타입 매핑</a>
+</nav>
+<main>
+<h1>포트폴리오(다중 프로젝트) UX 검토 &amp; 데모 시나리오</h1>
+<div class="meta">계층: 포트폴리오 → 프로그램(제품 라인) → 프로젝트(SoC) + 공용 IP·자원 가로지르기 · 12개 합성 프로젝트<br>
+동반 산출물: <code>portfolio_twin_prototype.html</code> (클릭 가능한 목업) · 기반: <code>ux_design.html</code>의 Altitude 모델</div>
+
+<div class="tldr" id="tldr">
+다중 프로젝트에서 "전체 상황"은 <b>12개를 다 보여주는 게 아니라 지금 봐야 할 1–2개로 시선을 몰아주는 것</b>이다.
+핵심 규칙 둘: (1) 부모 상태는 <b>최악 자식이 지배</b>한다(평균 금지), (2) 진짜 가치는 계층을 가로지르는 <b>systemic 공용 근원</b>(공용 IP·공용 자원) 탐지 — 어느 프로젝트 오너도 혼자 못 보는 것.
+</div>
+
+<h2 id="s1"><span class="no">1.</span>검토 — 단일 프로젝트 UX의 다중 갭</h2>
+<p>기존 프로토타입은 단일 프로젝트(Aurora) 게이트 리뷰에 정박했다. 프로젝트가 12개가 되면 3가지가 부족해진다:</p>
+<div class="grid2">
+<div class="card bad"><h4>진입점이 없다</h4>사용자는 어느 프로젝트부터 봐야 할지 모른다. 12개 A0 배너를 순서대로 볼 수는 없다 — 12개 위에 <em>포트폴리오 판정</em>이 필요하다.</div>
+<div class="card bad"><h4>롤업 규칙이 없다</h4>"프로그램 상태 = ?"에 답이 없다. 순진하게 평균 내면(9 green + 1 crit = 90%) 불이 가려진다.</div>
+<div class="card bad"><h4>Cross-project 패턴이 안 보인다</h4>같은 ISP IP가 3개 프로젝트를 동시에 red로 만들어도, 프로젝트별로 따로 보면 "각자 문제"로 보인다. 공용 근원이 숨는다.</div>
+</div>
+<div class="callout"><b>해법 요지.</b> 고도 사다리 위에 <b>포트폴리오 층(P0·P1)</b>을 하나 더 얹되 <em>같은 문법</em>(판정→보드→드릴)을 쓴다. 그리고 P1에 <b>롤업 그룹핑</b>과 <b>systemic 패널</b>을 추가한다. 프로젝트 내부(A0–A4)는 그대로 재사용 — 포트폴리오는 그 위의 새 층일 뿐이다.</div>
+
+<h2 id="s2"><span class="no">2.</span>롤업 4원칙 — 다중 프로젝트를 파악하는 규칙</h2>
+<table>
+<tr><th>원칙</th><th>내용</th><th>왜</th></tr>
+<tr><td><b>R1 · 최악 자식 지배 (Max-severity roll-up)</b></td><td>프로그램/포트폴리오 상태 = 자식 중 <em>가장 나쁜 것</em>. 평균·비율 금지. 9 green + 1 critical은 "90% 양호"가 아니라 "1건이 당신을 필요로 함".</td><td>평균은 불을 가린다. 단일 프로젝트의 "지배 차단요인 1개"를 계층으로 확장한 것.</td></tr>
+<tr><td><b>R2 · 정규화된 posture</b></td><td>서로 다른 게이트(TO/ES/CS/MP)의 프로젝트를 공통 <em>준비도 posture</em>(GO/조건부/주의/NO-GO)로 환산해 비교 가능하게.</td><td>게이트가 다르면 원지표는 비교 불가 — posture로 통일해야 한 줄에 세운다.</td></tr>
+<tr><td><b>R3 · Cross-project systemic 탐지</b></td><td>공용 IP·공용 자원·공통 결함 패턴이 <em>여러 프로젝트에서 동시에</em> 리스크면 systemic으로 승격. 계층을 가로지르는 별도 축.</td><td>포트폴리오 레벨의 <b>고유 가치</b> — 단일 프로젝트/프로그램 뷰로는 구조적으로 안 보인다.</td></tr>
+<tr><td><b>R4 · 주의 라우팅 (Attention routing)</b></td><td>포트폴리오 뷰의 목적은 12개 균등 표시가 아니라 <em>주목해야 할 소수</em>로 시선을 모으는 것. 위험순 정렬·systemic 우선.</td><td>임원의 시간은 유한하다. "다 보여주기"는 곧 "아무것도 안 보여주기".</td></tr>
+</table>
+<div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="582px" preserveAspectRatio="none" style="width:799px;height:582px;" version="1.1" viewBox="0 0 799 582" width="799px" zoomAndPan="magnify"><defs/><g><text fill="#000000" font-family="Noto Sans CJK KR" font-size="18" lengthAdjust="spacingAndGlyphs" textLength="623" x="91.5" y="20.8799">포트폴리오 롤업 — 최악 자식이 부모를 지배 (평균 금지) + Cross-project systemic</text><!--entity PF--><rect fill="#FBE6E6" height="60.5438" rx="4.5" ry="4.5" style="stroke: #000000; stroke-width: 1.5;" width="205" x="479.5" y="34.0638"/><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="65" x="489.5" y="60.3038">포트폴리오</text><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="185" x="489.5" y="80.5757">주의 필요 (2 NO-GO / 3 조건부)</text><!--entity MF--><rect fill="#FBE6E6" height="60.5438" rx="4.5" ry="4.5" style="stroke: #000000; stroke-width: 1.5;" width="124" x="350" y="155.0638"/><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="104" x="360" y="181.3038">Mobile Flagship</text><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="78" x="360" y="201.5757">롤업: NO-GO</text><!--entity CP--><rect fill="#FBE6E6" height="60.5438" rx="4.5" ry="4.5" style="stroke: #000000; stroke-width: 1.5;" width="99" x="532.5" y="155.0638"/><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="79" x="542.5" y="181.3038">Compute/AI</text><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="78" x="542.5" y="201.5757">롤업: NO-GO</text><!--entity AU--><rect fill="#FBEADF" height="60.5438" rx="4.5" ry="4.5" style="stroke: #000000; stroke-width: 1.5;" width="96" x="692" y="155.0638"/><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="76" x="702" y="181.3038">Automotive</text><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="72" x="702" y="201.5757">롤업: 조건부</text><!--entity A--><rect fill="#FBE6E6" height="60.5438" rx="4.5" ry="4.5" style="stroke: #000000; stroke-width: 1.5;" width="65" x="343.5" y="278.5638"/><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="44" x="353.5" y="304.8038">Aurora</text><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="45" x="353.5" y="325.0757">NO-GO</text><!--entity N--><rect fill="#FBEADF" height="60.5438" rx="4.5" ry="4.5" style="stroke: #000000; stroke-width: 1.5;" width="59" x="443.5" y="278.5638"/><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="33" x="453.5" y="304.8038">Nova</text><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="39" x="453.5" y="325.0757">조건부</text><!--entity O--><rect fill="#E8F6E8" height="60.5438" rx="4.5" ry="4.5" style="stroke: #000000; stroke-width: 1.5;" width="56" x="6" y="278.5638"/><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="36" x="16" y="304.8038">Orion</text><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="20" x="16" y="325.0757">GO</text><!--entity T--><rect fill="#FBE6E6" height="60.5438" rx="4.5" ry="4.5" style="stroke: #000000; stroke-width: 1.5;" width="65" x="537.5" y="278.5638"/><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="34" x="547.5" y="304.8038">Titan</text><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="45" x="547.5" y="325.0757">NO-GO</text><!--entity L--><rect fill="#FBF1DC" height="60.5438" rx="4.5" ry="4.5" style="stroke: #000000; stroke-width: 1.5;" width="48" x="638" y="278.5638"/><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="28" x="648" y="304.8038">Lyra</text><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="26" x="648" y="325.0757">주의</text><!--entity C--><rect fill="#FBEADF" height="60.5438" rx="4.5" ry="4.5" style="stroke: #000000; stroke-width: 1.5;" width="63" x="721.5" y="278.5638"/><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="43" x="731.5" y="304.8038">Comet</text><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="39" x="731.5" y="325.0757">조건부</text><!--entity SYS--><rect fill="#EEF4FB" height="60.5438" rx="4.5" ry="4.5" style="stroke: #000000; stroke-width: 1.5;" width="218" x="315" y="402.0638"/><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="133" x="325" y="428.3038">Systemic: ISP v3.2 IP</text><text fill="#000000" font-family="Noto Sans CJK KR" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="198" x="325" y="448.5757">(Aurora·Nova·Pulse 공용 근원)</text><path d="M97.5,280.5638 L97.5,305.0638 L62.06,309.0638 L97.5,313.0638 L97.5,338.0359 A4.5,4.5 0 0 0 102,342.5359 L304,342.5359 A4.5,4.5 0 0 0 308.5,338.0359 L308.5,286.0638 L298.5,276.0638 L102,276.0638 A4.5,4.5 0 0 0 97.5,280.5638 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M298.5,276.0638 L298.5,283.8138 A2.25,2.25 0 0 0 300.75,286.0638 L308.5,286.0638 L298.5,276.0638 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="Noto Sans CJK KR" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="190" x="103.5" y="296.1439">Orion=GO 이지만 같은 프로그램의</text><text fill="#000000" font-family="Noto Sans CJK KR" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="173" x="103.5" y="314.9679">Aurora=NO-GO가 롤업을 지배.</text><text fill="#000000" font-family="Noto Sans CJK KR" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="133" x="103.5" y="333.7919">평균이 아니라 최악 자식.</text><path d="M307,527.5638 L307,566.2119 A4.5,4.5 0 0 0 311.5,570.7119 L536.5,570.7119 A4.5,4.5 0 0 0 541,566.2119 L541,533.0638 L531,523.0638 L428,523.0638 L424,463.1238 L420,523.0638 L311.5,523.0638 A4.5,4.5 0 0 0 307,527.5638 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M531,523.0638 L531,530.8138 A2.25,2.25 0 0 0 533.25,533.0638 L541,533.0638 L531,523.0638 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="Noto Sans CJK KR" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="213" x="313" y="543.1439">계층(프로그램)을 가로지르는 공용 근원.</text><text fill="#000000" font-family="Noto Sans CJK KR" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="213" x="313" y="561.9679">단일 프로젝트/프로그램 뷰로는 안 보임.</text><!--link PF to MF--><path d="M539.54,95.2838 C514.9,112.5338 483.84,134.2738 458.54,151.9838 " fill="none" id="PF-MF" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="454.21,155.0138,463.8809,153.15,458.3122,152.1552,459.307,146.5865,454.21,155.0138" style="stroke: #A80036; stroke-width: 1.0;"/><!--link PF to CP--><path d="M582,95.2838 C582,111.7538 582,132.3238 582,149.5738 " fill="none" id="PF-CP" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="582,154.8038,586,145.8038,582,149.8038,578,145.8038,582,154.8038" style="stroke: #A80036; stroke-width: 1.0;"/><!--link PF to AU--><path d="M621.46,95.2838 C644.36,112.5338 673.23,134.2738 696.74,151.9838 " fill="none" id="PF-AU" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="700.77,155.0138,696.0045,146.3947,696.782,151.9979,691.1789,152.7754,700.77,155.0138" style="stroke: #A80036; stroke-width: 1.0;"/><!--link MF to A--><path d="M403.19,216.2838 C398.09,233.4938 391.65,255.2438 386.31,273.2538 " fill="none" id="MF-A" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="384.84,278.2238,391.2411,270.7388,386.2663,273.4316,383.5735,268.4568,384.84,278.2238" style="stroke: #A80036; stroke-width: 1.0;"/><!--link MF to N--><path d="M426.92,216.2838 C435.64,233.6438 446.67,255.6238 455.76,273.7138 " fill="none" id="MF-N" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="458.02,278.2238,457.5602,268.3857,455.7782,273.7546,450.4094,271.9726,458.02,278.2238" style="stroke: #A80036; stroke-width: 1.0;"/><!--link MF to O--><path d="M349.82,196.6938 C281.41,209.3338 169.3,234.5038 80,276.0638 C75.5,278.1538 70.97,280.6838 66.6,283.3938 " fill="none" id="MF-O" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="62.28,286.1538,72.0159,284.6668,66.4901,283.4565,67.7003,277.9307,62.28,286.1538" style="stroke: #A80036; stroke-width: 1.0;"/><!--link CP to T--><path d="M579.06,216.2838 C577.38,233.3538 575.25,254.8738 573.48,272.7938 " fill="none" id="CP-T" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="572.95,278.2238,577.8062,269.6554,573.4362,273.2475,569.8441,268.8775,572.95,278.2238" style="stroke: #A80036; stroke-width: 1.0;"/><!--link CP to L--><path d="M601.57,216.2838 C613,233.6438 627.47,255.6238 639.38,273.7138 " fill="none" id="CP-L" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="642.35,278.2238,640.7628,268.5037,639.6095,274.0418,634.0715,272.8885,642.35,278.2238" style="stroke: #A80036; stroke-width: 1.0;"/><!--link AU to C--><path d="M743.18,216.2838 C745.02,233.4938 747.35,255.2438 749.28,273.2538 " fill="none" id="AU-C" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="749.81,278.2238,752.836,268.8514,749.2814,273.2519,744.8809,269.6972,749.81,278.2238" style="stroke: #A80036; stroke-width: 1.0;"/><!--link A to SYS--><path d="M387.74,339.7838 C394.54,356.9938 403.13,378.7438 410.25,396.7538 " fill="none" id="A-SYS" style="stroke: #A80036; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;"/><polygon fill="#A80036" points="412.21,401.7238,412.6075,391.883,410.3654,397.0765,405.1718,394.8344,412.21,401.7238" style="stroke: #A80036; stroke-width: 1.0;"/><!--link N to SYS--><path d="M461.01,339.7838 C454.07,356.9938 445.3,378.7438 438.04,396.7538 " fill="none" id="N-SYS" style="stroke: #A80036; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;"/><polygon fill="#A80036" points="436.03,401.7238,443.1046,394.8718,437.8992,397.0864,435.6847,391.881,436.03,401.7238" style="stroke: #A80036; stroke-width: 1.0;"/><!--
+@startuml
+skinparam backgroundColor transparent
+skinparam defaultFontName "Noto Sans CJK KR"
+skinparam shadowing false
+skinparam roundcorner 9
+title 포트폴리오 롤업 — 최악 자식이 부모를 지배 (평균 금지) + Cross-project systemic
+
+rectangle "포트폴리오\n주의 필요 (2 NO-GO / 3 조건부)" as PF #FBE6E6
+rectangle "Mobile Flagship\n롤업: NO-GO" as MF #FBE6E6
+rectangle "Compute/AI\n롤업: NO-GO" as CP #FBE6E6
+rectangle "Automotive\n롤업: 조건부" as AU #FBEADF
+rectangle "Aurora\nNO-GO" as A #FBE6E6
+rectangle "Nova\n조건부" as N #FBEADF
+rectangle "Orion\nGO" as O #E8F6E8
+rectangle "Titan\nNO-GO" as T #FBE6E6
+rectangle "Lyra\n주의" as L #FBF1DC
+rectangle "Comet\n조건부" as C #FBEADF
+rectangle "Systemic: ISP v3.2 IP\n(Aurora·Nova·Pulse 공용 근원)" as SYS #EEF4FB
+
+PF - -> MF
+PF - -> CP
+PF - -> AU
+MF - -> A
+MF - -> N
+MF - -> O
+CP - -> T
+CP - -> L
+AU - -> C
+A ..> SYS
+N ..> SYS
+
+note right of O
+  Orion=GO 이지만 같은 프로그램의
+  Aurora=NO-GO가 롤업을 지배.
+  평균이 아니라 최악 자식.
+end note
+note bottom of SYS
+  계층(프로그램)을 가로지르는 공용 근원.
+  단일 프로젝트/프로그램 뷰로는 안 보임.
+end note
+@enduml
+
+PlantUML version 1.2019.06(Fri May 24 17:10:25 UTC 2019)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 21.0.10+7-Ubuntu-124.04
+Operating System: Linux
+OS Version: 6.18.5
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>
+<div class="cap">그림 — R1(최악 자식 지배): Orion=GO여도 같은 프로그램 Aurora=NO-GO가 롤업을 지배. R3(systemic): Aurora·Nova·Pulse가 같은 ISP v3.2 때문에 red — 프로그램 계층을 가로지르는 공용 근원.</div></div>
+
+<h2 id="s3"><span class="no">3.</span>확장 고도 사다리 — 포트폴리오 층을 얹다</h2>
+<p>기존 A0–A4(프로젝트) 위에 P0–P1(포트폴리오)을 추가. 전환점은 P1→A0("프로젝트 진입") 하나뿐, 문법은 동일하다.</p>
+<div class="alt-stack">
+ <div class="tier-div">▼ 포트폴리오 계층 (cross-project)</div>
+ <div class="alt altP"><div class="lv">P0</div><div class="bd">
+   <div class="t">포트폴리오 판정 <span class="time">5초 · 한눈</span></div>
+   <div class="q"><b>지금 어디에 불이 났나?</b> posture 집계(2 NO-GO / 3 조건부 / …) + 최우선 프로젝트 + systemic 1건</div>
+   <div class="d">임원·포트폴리오 오너의 홈. "Aurora·Titan 주목 + ISP v3.2가 3개 프로젝트 공용 근원."</div></div></div>
+ <div class="alt altP2"><div class="lv">P1</div><div class="bd">
+   <div class="t">포트폴리오 보드 <span class="time">30초–2분</span></div>
+   <div class="q"><b>전체 프로젝트 상황은?</b> 프로젝트 매트릭스(6축 미니 히트맵) + 롤업 그룹핑(위험순/프로그램/공용IP) + systemic 패널</div>
+   <div class="d">"무엇을 먼저 볼지"를 정렬·롤업·systemic이 대신 결정. 행 클릭 = 프로젝트 진입.</div></div></div>
+ <div class="tier-div">▼ 프로젝트 계층 (기존, 프로젝트별 재사용)</div>
+ <div class="alt alt0"><div class="lv">A0</div><div class="bd"><div class="t">판정 <span class="time">3초</span></div><div class="q">이 프로젝트, 이 게이트 통과 가능한가? + 이 프로젝트가 받는 systemic 링크</div></div></div>
+ <div class="alt alt1"><div class="lv">A1</div><div class="bd"><div class="t">상황판 <span class="time">30초</span></div><div class="q">6개 exit 축 신호등 + 추세 + Δ</div></div></div>
+ <div class="alt alt2"><div class="lv">A2</div><div class="bd"><div class="t">워치리스트 <span class="time">2분</span></div><div class="q">impact×likelihood 순 리스크 + "방치 시"</div></div></div>
+ <div class="alt alt3"><div class="lv">A3</div><div class="bd"><div class="t">선택지 <span class="time">10분</span></div><div class="q">what-if + Action 스테이징 → HITL</div></div></div>
+ <div class="alt alt4"><div class="lv">A4</div><div class="bd"><div class="t">근거 <span class="time">on-demand</span></div><div class="q">추적성 체인(이웃만)</div></div></div>
+</div>
+<div class="good"><b>일관성이 열쇠.</b> P0/P1도 A0/A1과 <em>똑같은</em> 판정→보드→드릴 문법을 쓴다. 사용자는 새 UI를 배우지 않는다 — 같은 동작이 계층만 한 칸 올라간 것이다. 포트폴리오에서 프로젝트로, 프로젝트에서 systemic 근원으로 seamless하게 오간다.</div>
+
+<h2 id="s4"><span class="no">4.</span>데모 시나리오 — 월요일 아침 포트폴리오 리뷰 <span class="persona-tag">포트폴리오 오너</span></h2>
+<p>"12개 프로젝트가 동시에 돌 때 전체를 어떻게 파악하고, 사용자는 어떻게 파악해 나가는가"의 실제 흐름. 프로토타입에서 그대로 재현된다.</p>
+
+<div class="step"><div class="step-h"><div class="step-n">1</div><div class="st">P0 — 5초: 어디에 불이 났나</div><div class="sa">지각(Perceive)</div></div>
+<div class="step-b">배너 한 줄: <b>"주의 필요 · 2 NO-GO / 3 조건부 / 4 주의 / 3 GO. 최우선: Aurora(CS 차단), Titan(TO 차단). Systemic 1건: ISP v3.2가 3개 프로젝트 공용 근원."</b>
+<div class="see">→ 얻는 것: <b>지금 봐야 할 2개 프로젝트</b> + <b>나 혼자만 볼 수 있는 systemic 패턴</b>. 12개를 다 보지 않고 시선이 좁혀진다.</div></div></div>
+
+<div class="step"><div class="step-h"><div class="step-n">2</div><div class="st">P1 — 30초: 전체 그림과 우선순위</div><div class="sa">이해(Comprehend)</div></div>
+<div class="step-b">위험순 정렬된 12개 매트릭스. 최상단 Aurora·Titan(빨강). 각 행에 6축 미니 히트맵(C D P S F R)으로 "왜 빨강인지"가 한눈에. 우측 <b>systemic 패널</b>: "ISP v3.2 → 3개", "검증 farm → 4개".
+<div class="see">→ 얻는 것: "무엇을 먼저"를 <b>정렬 + 미니 히트맵</b>이 대신 결정. 각 프로젝트의 지배 축까지 스캔.</div></div></div>
+
+<div class="step"><div class="step-h"><div class="step-n">3</div><div class="st">P1 그룹 전환 — 계층별 파악</div><div class="sa">이해(Comprehend)</div></div>
+<div class="step-b"><b>"프로그램"</b> 토글 → Mobile Flagship(롤업 NO-GO), Compute/AI(NO-GO), Automotive(조건부)… 각 그룹 헤더가 <em>최악 자식</em> 롤업을 표시. <b>"공용 IP"</b> 토글 → ISP v3.2 그룹에 3개 프로젝트가 묶여 systemic 근원이 구조적으로 드러남.
+<div class="see">→ 얻는 것: <b>R1 체감</b> — Orion이 GO여도 Mobile Flagship은 NO-GO(Aurora 때문). 평균이 아니라 최악 자식이 부모를 결정.</div></div></div>
+
+<div class="step"><div class="step-h"><div class="step-n">4</div><div class="st">드릴 — 프로젝트로 진입</div><div class="sa">이해→투영</div></div>
+<div class="step-b">Aurora 행 클릭 → Aurora의 프로젝트 트윈(A0 판정 → A1 상황판 → A2 → A3)으로 진입. <em>기존 게이트 리뷰 UX 그대로</em>. 브레드크럼: 포트폴리오 › Aurora › 상황판. A0 배너에 "이 프로젝트는 systemic ISP v3.2의 영향을 받음" 링크가 붙어 다시 위로 갈 수 있음.
+<div class="see">→ 얻는 것: 포트폴리오↔프로젝트 <b>seamless 전환</b>. 같은 고도 문법이라 학습 비용 0.</div></div></div>
+
+<div class="step"><div class="step-h"><div class="step-n">5</div><div class="st">Systemic 근원 조사 — 포트폴리오 고유 가치</div><div class="sa">투영(Project)→행동</div></div>
+<div class="step-b">브레드크럼으로 P1 복귀 → systemic 패널의 <b>"ISP v3.2"</b> 클릭 → Aurora·Nova·Pulse만 하이라이트(나머지 흐려짐). 3개가 <em>같은 IP 8K 파이프</em> 때문에 red임을 cross-project로 확인. 조치 제안: "IP팀 우선 수정 → 3개 동시 해소".
+<div class="see">→ 얻는 것: 어느 프로젝트 오너도 혼자 못 보는 <b>공용 IP 수정 우선순위 결정</b>. 이것이 포트폴리오 레벨을 만드는 이유.</div></div></div>
+
+<h2 id="s5"><span class="no">5.</span>페르소나별 진입 — 같은 계층, 다른 착륙</h2>
+<table>
+<tr><th>페르소나</th><th>착륙</th><th>파악 방식</th></tr>
+<tr><td>포트폴리오 오너 / 임원</td><td>P0 → P1(전사)</td><td>posture 집계 + systemic으로 전사 상황. 소수로 시선 라우팅 후 드릴</td></tr>
+<tr><td>프로그램 리드</td><td>P1(프로그램 필터)</td><td>담당 프로그램만 · 프로그램 롤업으로 "내 프로그램 최악 자식은?" 즉시 파악</td></tr>
+<tr><td>아키텍트</td><td>프로젝트 A1</td><td>자기 프로젝트에서 시작, 필요 시 "▲ 포트폴리오로"로 팝업</td></tr>
+<tr><td>검증 리드 / PM</td><td>프로젝트 A2 (렌즈)</td><td>커버리지/일정 렌즈로 바로. systemic(검증 farm)은 포트폴리오에서 확인</td></tr>
+</table>
+<div class="callout"><b>SSOT 유지.</b> 페르소나가 바뀌어도 데이터는 하나다. 포트폴리오 오너의 "Aurora NO-GO"와 아키텍트의 "Aurora NO-GO"는 같은 상태의 다른 고도일 뿐. 프로그램 리드의 롤업도 같은 프로젝트 posture에서 계산된다.</div>
+
+<h2 id="s6"><span class="no">6.</span>사용자가 파악해 나가는 흐름 — 3단 SA</h2>
+<p>Endsley 상황인식(SA) 모델이 계층에서도 그대로 작동한다:</p>
+<table>
+<tr><th>SA 단계</th><th>포트폴리오에서</th><th>화면</th></tr>
+<tr><td><b>지각</b> (무엇이?)</td><td>2 NO-GO · 최우선 Aurora/Titan · systemic ISP</td><td>P0 배너</td></tr>
+<tr><td><b>이해</b> (왜/구조?)</td><td>미니 히트맵으로 지배 축 · 롤업으로 계층 · systemic으로 공용 근원</td><td>P1 보드 + 그룹핑 + 패널</td></tr>
+<tr><td><b>투영</b> (그래서 뭘?)</td><td>드릴해 what-if · systemic 조치(IP 우선 수정)로 다중 동시 해소</td><td>프로젝트 A3 + systemic 필터</td></tr>
+</table>
+<div class="warn"><b>핵심.</b> 사용자는 "12개 대시보드를 순회"하지 않는다. P0에서 <em>결론</em>을 받고 → P1에서 <em>우선순위와 구조</em>를 잡고 → 필요한 1–2개만 드릴한다. 나머지 10개의 raw 상세는 볼 일이 없다. 이것이 다중 프로젝트에서 인지 부하를 제거하는 방식이다.</div>
+
+<h2 id="s7"><span class="no">7.</span>안티패턴 체크리스트 (다중 프로젝트)</h2>
+<ul class="chk">
+<li>포트폴리오 상태를 <b>평균·비율</b>로 집계하는가? (9 green+1 crit=90% → 불을 가림. 최악 자식이어야)</li>
+<li>12개 프로젝트를 <b>균등</b>하게 나열만 하고 우선순위가 없는가? (주의 라우팅 부재)</li>
+<li>서로 다른 게이트 프로젝트를 <b>비교 불가</b>한 원지표로 나란히 두는가? (정규화 posture 필요)</li>
+<li>공용 IP·자원이 여러 프로젝트를 동시에 무너뜨리는데 <b>systemic 뷰</b>가 없는가?</li>
+<li>포트폴리오↔프로젝트가 <b>다른 UI 문법</b>이어서 전환에 학습이 드는가?</li>
+<li>페르소나(오너/프로그램리드/아키텍트)가 <b>다른 숫자</b>를 보는가? (SSOT 붕괴)</li>
+<li>포트폴리오 뷰가 드릴 없이 <b>모든 상세</b>를 한 화면에 쏟는가?</li>
+</ul>
+
+<h2 id="s8"><span class="no">8.</span>프로토타입 매핑</h2>
+<table>
+<tr><th>설계 요소</th><th>프로토타입에서 확인</th></tr>
+<tr><td>P0 포트폴리오 판정</td><td>상단 배너 — posture 집계 스트립 + 최우선 프로젝트 + systemic 1건 + "Systemic 근원 보기"</td></tr>
+<tr><td>P1 보드 (R4 라우팅)</td><td>위험순 정렬된 12개 행 · 6축 미니 히트맵(C D P S F R)</td></tr>
+<tr><td>R1 최악 자식 롤업</td><td>상단 "묶기" → 프로그램: 각 그룹 헤더에 "롤업: NO-GO · 최악 자식이 프로그램 상태 결정"</td></tr>
+<tr><td>R3 systemic 탐지</td><td>우측 패널 3건 · 클릭 시 영향 프로젝트만 하이라이트 + 조치 제안</td></tr>
+<tr><td>공용 IP 그룹핑</td><td>"묶기" → 공용 IP: ISP v3.2에 3개 묶임 · "systemic 후보" 라벨</td></tr>
+<tr><td>드릴 & 복귀</td><td>행 클릭 → 프로젝트 A0/A1. 브레드크럼 "포트폴리오 › Aurora". A0에 systemic 역링크</td></tr>
+<tr><td>페르소나 진입</td><td>포트폴리오 오너=P0, 프로그램 리드=P1(MF 필터), 아키텍트/검증/PM=프로젝트</td></tr>
+<tr><td>결정 로그</td><td>전 프로젝트의 결정이 lineage로 누적(우하단 FAB) — 프로젝트명 포함</td></tr>
+</table>
+<div class="callout"><b>한 줄 요약.</b> 다중 프로젝트 파악의 답은 "더 큰 대시보드"가 아니라 <b>고도를 한 칸 더 쌓고(P0/P1), 최악 자식으로 롤업하고, 계층을 가로지르는 공용 근원을 별도 축으로 드러내는 것</b>이다. 사용자는 결론→우선순위→소수 드릴의 순서로 파악한다.</div>
+</main>
+</div>
+</body>
+</html>

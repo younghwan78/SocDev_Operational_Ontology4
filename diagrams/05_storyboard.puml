@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor transparent
+skinparam defaultFontName "Noto Sans CJK KR"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 9
+skinparam ArrowColor #5B6470
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #8A93A0
+  DiamondBackgroundColor #EEF4FB
+  DiamondBorderColor #8A93A0
+}
+title 마일스톤 게이트 리뷰 — 결정 여정 (5-step, 60초→10분)
+
+start
+:【A0 · 3초】판정 배너\n"조건부 NO-GO · 지배 차단요인 1개: ISP 커버리지";
+note right: 전체 상황을 한 줄로.\n숫자가 아니라 결론부터.
+:【A1 · 30초】상황판\n6개 exit 축 · 위험순 정렬 · Δ지난게이트\nISP 커버리지 red / 나머지 amber·green;
+note right: "무엇을 먼저 볼지"를\n색과 순서가 대신 결정
+:【A2 · 2분】워치리스트 (커버리지로 필터)\nimpact×likelihood 순 · "방치 시" 투영;
+:【A3 · 10분】선택지 워크스페이스\n수정 / 조건부 waiver / 디스코프\n각 what-if: 일정Δ·PPAΔ·잔존리스크;
+if (근거 확인 필요?) then (yes)
+  :【A4 · on-demand】추적성 체인\nREQ→IP→TestCase→Defect\n(그래프 전체 아님, 이웃만);
+  -> 판단 보강;
+else (no)
+endif
+:선택지 선택 → Action 스테이징\n(sandbox writeback 미리보기);
+if (HITL 승인?) then (승인)
+  :Action 커밋\nJira/검증DB writeback\n+ 결정 lineage 기록;
+  stop
+else (반려)
+  :다른 선택지 재검토;
+  detach
+endif
+@enduml

@@ -1,0 +1,119 @@
+@startuml
+skinparam backgroundColor transparent
+skinparam defaultFontName "Noto Sans CJK KR"
+skinparam defaultFontSize 12
+skinparam classFontSize 12
+skinparam ArrowColor #5B6470
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #8A93A0
+  HeaderBackgroundColor #EEF2F7
+}
+skinparam package {
+  BackgroundColor #FAFBFC
+  BorderColor #C3CBD4
+}
+
+title SoC 개발 프로세스 Operational Ontology — 핵심 Object/Link 모델
+
+package "제품/설계 구조 (Product Structure)" {
+  class SoCProject {
+    project_id
+    codename
+    process_node
+    target_market
+  }
+  class Subsystem {
+    subsys_id
+    domain (MM/CPU/GPU/Modem)
+  }
+  class IPBlock {
+    ip_id
+    type (Codec/ISP/DPU/NPU)
+    version
+    origin (internal/3rd-party)
+  }
+}
+
+package "요구/사양 (Intent)" {
+  class SpecRequirement {
+    req_id
+    category (Perf/Power/Feature)
+    target_value
+    status
+  }
+  class UseCaseScenario {
+    uc_id
+    name (8K60 Decode 등)
+    kpi_targets (fps/mW/ms)
+  }
+  class SpecDocument {
+    doc_id
+    source (Confluence)
+    version
+  }
+}
+
+package "실행 (Execution)" {
+  class WorkItem {
+    issue_id
+    type (Story/Task/Bug)
+    status / assignee
+    source (Jira)
+  }
+  class Commit {
+    sha
+    repo / branch
+  }
+  class Build {
+    build_id
+    artifact_type (RTL/FW/SW)
+  }
+  class RegressionRun {
+    run_id
+    platform (Sim/Emu/FPGA/Si)
+    pass_rate / coverage
+  }
+  class Defect {
+    defect_id
+    severity / root_cause
+    found_stage
+  }
+}
+
+package "측정/증거 (Evidence)" {
+  class PerfMeasurement {
+    meas_id
+    source (PMU/Perfetto)
+    metric / value
+  }
+  class Milestone {
+    ms_id
+    type (TO/ES/CS/MP)
+    date
+  }
+  class Person {
+    person_id
+    role / team
+  }
+}
+
+SoCProject "1" -- "N" Subsystem : contains
+Subsystem "1" -- "N" IPBlock : integrates
+SpecRequirement "N" -- "N" IPBlock : allocated_to
+UseCaseScenario "N" -- "N" SpecRequirement : derives
+SpecDocument "1" -- "N" SpecRequirement : specifies
+WorkItem "N" -- "N" SpecRequirement : implements
+WorkItem "N" -- "1" Person : assigned_to
+Commit "N" -- "1" WorkItem : resolves
+Build "N" -- "N" Commit : built_from
+RegressionRun "N" -- "1" Build : validates
+Defect "N" -- "1" RegressionRun : found_in
+Defect "N" -- "1" IPBlock : located_in
+PerfMeasurement "N" -- "1" UseCaseScenario : measures
+PerfMeasurement "N" -- "1" Build : measured_on
+Milestone "1" -- "N" SpecRequirement : gates
+SoCProject "1" -- "N" Milestone : schedules
+@enduml

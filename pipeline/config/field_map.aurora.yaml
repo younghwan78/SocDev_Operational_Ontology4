@@ -1,0 +1,39 @@
+# field-map = 회사/프로젝트별 '방언'(custom field id · issue type · link type)을 흡수하는 설정 계층.
+# 온톨로지 '의미'는 매퍼 코드가 고정. 사내 전환 시 이 파일의 값만 Phase 0 감사 결과로 교체.
+project: aurora
+source_system:
+  jira: jira
+  confluence: confluence
+
+object_types:
+  WorkItem:
+    from_issue_type: [Story, Task]
+    id_path: key
+    attributes:
+      summary: fields.summary
+      status: fields.status.name
+      assignee: fields.assignee.accountId
+  Defect:
+    from_issue_type: [Bug]
+    id_path: key
+    attributes:
+      summary: fields.summary
+      status: fields.status.name
+      severity: fields.customfield_10032      # 회사별 상이 — Phase 0 감사로 확정
+      found_stage: fields.customfield_10041
+      ip: fields.customfield_10060            # located_in 대상 (매퍼가 해석)
+      assignee: fields.assignee.accountId
+  Milestone:
+    from_issue_type: [Milestone]
+    id_path: key
+    attributes:
+      summary: fields.summary
+      status: fields.status.name
+      mtype: fields.customfield_10050          # TO/ES/CS/MP
+      date: fields.duedate
+      gated: fields.customfield_10070          # gates 대상 리스트 (매퍼가 해석)
+
+# issuelink 기반 링크: via=issuelinks 배열, link_type=Jira 링크 타입명
+links:
+  implements: { from_types: [WorkItem], via: fields.issuelinks, link_type: implements }
+  blocks:     { from_types: [WorkItem], via: fields.issuelinks, link_type: blocks }

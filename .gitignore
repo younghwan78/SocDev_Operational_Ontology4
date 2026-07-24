@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# env / secrets (커밋 금지)
+.env
+
+# generated
+pipeline/out/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# tooling
+plantuml.jar

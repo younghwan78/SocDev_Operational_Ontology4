@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor transparent
+skinparam defaultFontName "Noto Sans CJK KR"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #8A93A0
+}
+skinparam ArrowColor #5B6470
+
+title SoC 개발 Digital Thread — 단계별 트윈 데이터 소스와 추적 링크
+
+|사양 (Intent)|
+start
+:UseCase/KPI 정의
+(8K60 Decode @ x mW);
+:SpecRequirement 작성
+<Confluence>;
+|설계·구현|
+:IP/Subsystem 할당
+req → allocated_to → ip;
+:RTL / FW / 드라이버 구현
+<Git: commit → resolves → issue>;
+|검증|
+:Sim/UVM Regression
+<CI: run → validates → build>;
+:Emulation / FPGA 프로토타입
+coverage · defect 축적;
+|실리콘|
+:Tape-out (Milestone gate:
+open defect·coverage·waiver 조건);
+:Bring-up / 특성화
+<BringUpIssue, SiliconSample>;
+|검증·양산|
+:UseCase별 PPA 실측
+<PMU/Perfetto → PerfMeasurement>;
+:목표 대비 편차 분석
+req.target vs meas.value;
+if (KPI 달성?) then (yes)
+  :양산 승인 (MP);
+  stop
+else (no)
+  :ECO / SW 최적화 결정
+  → 새 WorkItem 생성 (writeback);
+  detach
+endif
+@enduml

@@ -1,0 +1,80 @@
+@startuml
+skinparam backgroundColor transparent
+skinparam defaultFontName "Noto Sans CJK KR"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #8A93A0
+}
+skinparam ArrowColor #5B6470
+left to right direction
+
+title SoC 개발 트윈 — 계층 아키텍처 (Foundry Ontology 패턴 준용)
+
+rectangle "L0. 소스 시스템" as L0 {
+  rectangle "Jira\n(WorkItem/Defect)" as jira
+  rectangle "Confluence\n(Spec/회의록)" as conf
+  rectangle "Git/Gerrit\n(Commit/Review)" as git
+  rectangle "CI·Regression Farm\n(Build/Run/Coverage)" as ci
+  rectangle "Perf Lab\n(PMU/Perfetto/전력)" as lab
+  rectangle "Synthetic Data\nGenerator" as syn
+}
+
+rectangle "L1. 파이프라인 계층" as L1 {
+  rectangle "수집 (API/CDC/Export)" as ingest
+  rectangle "정제·정규화" as clean
+  rectangle "Entity Resolution\n(ID 매핑·중복 제거)" as er
+  rectangle "OCEL 이벤트 로그 생성" as ocel
+}
+
+rectangle "L2. Semantic Layer (의미 계층)" as L2 {
+  rectangle "Object Types\n(20± 타입)" as obj
+  rectangle "Link Types" as link
+  rectangle "Properties\n+ Provenance/Lineage" as prop
+  rectangle "Event Log\n(object-centric)" as ev
+}
+
+rectangle "L3. Kinetic Layer (동작 계층)" as L3 {
+  rectangle "Action Types\n(triage/waive/approve)" as act
+  rectangle "Functions\n(KPI 계산·시뮬레이션)" as fn
+  rectangle "Writeback\n(Jira 역기록)" as wb
+}
+
+rectangle "L4. 소비 계층" as L4 {
+  rectangle "대시보드\n(PPA/일정/커버리지)" as dash
+  rectangle "Process Mining·What-if" as pm
+  rectangle "Workshop형 운영 앱" as app
+}
+
+rectangle "L5. Agent 계층" as L5 {
+  rectangle "MCP Tool Server\n(온톨로지 노출)" as mcp
+  rectangle "Builder/Keeper/Analyst\nAgents" as agents
+  rectangle "HITL 승인 큐" as hitl
+}
+
+jira --> ingest
+conf --> ingest
+git --> ingest
+ci --> ingest
+lab --> ingest
+syn --> ingest
+ingest --> clean
+clean --> er
+er --> ocel
+ocel --> ev
+er --> obj
+obj --> link
+link --> prop
+prop --> act
+ev --> pm
+act --> wb
+wb --> jira : 승인된 변경만
+fn --> dash
+obj --> mcp
+act --> mcp
+mcp --> agents
+agents --> hitl
+hitl --> act
+@enduml

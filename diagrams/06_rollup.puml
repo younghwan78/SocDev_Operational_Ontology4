@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor transparent
+skinparam defaultFontName "Noto Sans CJK KR"
+skinparam shadowing false
+skinparam roundcorner 9
+title 포트폴리오 롤업 — 최악 자식이 부모를 지배 (평균 금지) + Cross-project systemic
+
+rectangle "포트폴리오\n주의 필요 (2 NO-GO / 3 조건부)" as PF #FBE6E6
+rectangle "Mobile Flagship\n롤업: NO-GO" as MF #FBE6E6
+rectangle "Compute/AI\n롤업: NO-GO" as CP #FBE6E6
+rectangle "Automotive\n롤업: 조건부" as AU #FBEADF
+rectangle "Aurora\nNO-GO" as A #FBE6E6
+rectangle "Nova\n조건부" as N #FBEADF
+rectangle "Orion\nGO" as O #E8F6E8
+rectangle "Titan\nNO-GO" as T #FBE6E6
+rectangle "Lyra\n주의" as L #FBF1DC
+rectangle "Comet\n조건부" as C #FBEADF
+rectangle "Systemic: ISP v3.2 IP\n(Aurora·Nova·Pulse 공용 근원)" as SYS #EEF4FB
+
+PF --> MF
+PF --> CP
+PF --> AU
+MF --> A
+MF --> N
+MF --> O
+CP --> T
+CP --> L
+AU --> C
+A ..> SYS
+N ..> SYS
+
+note right of O
+  Orion=GO 이지만 같은 프로그램의
+  Aurora=NO-GO가 롤업을 지배.
+  평균이 아니라 최악 자식.
+end note
+note bottom of SYS
+  계층(프로그램)을 가로지르는 공용 근원.
+  단일 프로젝트/프로그램 뷰로는 안 보임.
+end note
+@enduml

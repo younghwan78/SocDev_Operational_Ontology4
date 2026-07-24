@@ -1,0 +1,37 @@
+@startuml
+skinparam backgroundColor transparent
+skinparam defaultFontName "Noto Sans CJK KR"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #5B6470
+  LifeLineBorderColor #8A93A0
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantBorderColor #8A93A0
+}
+
+title Agentic Twin — Builder / Critic / HITL 승인 루프
+
+participant "Confluence\n(신규 Spec v2.3)" as C
+participant "Builder Agent\n(추출·매핑)" as B
+participant "Critic Agent\n(검증·반박)" as V
+participant "승인 큐\n(HITL)" as H
+participant "Ontology\n(Semantic Layer)" as O
+participant "Jira" as J
+
+C -> B : 변경 감지 (webhook/폴링)
+B -> B : Spec 파싱 →\nSpecRequirement 후보 추출
+B -> O : 기존 객체 조회 (entity resolution)
+O --> B : 유사 객체·링크 반환
+B -> V : 변경 제안서 제출\n(신규 3건, 수정 2건 + 근거 인용)
+V -> V : 반박 시도:\n중복? 출처 불일치? 스키마 위반?
+alt Critic 통과
+  V -> H : 제안 + 신뢰도 + 출처
+  H -> H : 사람 검토 (diff 뷰)
+  H -> O : Action Type으로 커밋\n(provenance 기록)
+  O -> J : Writeback:\n영향받는 WorkItem에 코멘트
+else Critic 반려
+  V -> B : 반려 사유 반환
+  B -> B : 재추출 또는 폐기
+end
+@enduml

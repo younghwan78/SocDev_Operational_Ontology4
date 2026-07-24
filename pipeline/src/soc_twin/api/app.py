@@ -1,0 +1,43 @@
+"""FastAPI read-model — altitude별 엔드포인트 (read-only A0~A2/A4).
+
+렌더 함수 1:1 대응: /project/{id}/board ↔ renderBoard, /evidence ↔ renderEvidence(A4).
+쓰기(Action/writeback)는 없음 — kinetic 층은 Phase 4.
+"""
+from __future__ import annotations
+
+from fastapi import FastAPI, HTTPException
+
+from ..config import settings
+from ..ontology.store import OntologyStore
+from ..queries import defect_heatmap, traceability
+from . import service
+
+app = FastAPI(title="soc-twin read-model", version="0.1.0")
+_store = OntologyStore(settings.database_url)
+
+
+@app.get("/health")
+def health() -> dict:
+    return {"status": "ok"}
+
+
+@app.get("/projects")
+def projects() -> list[dict]:
+    return _store.list_projects()
+
+
+@app.get("/project/{project_id}/board")
+def board(project_id: str) -> dict:
+    if _store.project_summary(project_id) is None:
+        raise HTTPException(status_code=404, detail=f"unknown project: {project_id}")
+    return service.project_board(_store, project_id)
+
+
+@app.get("/project/{project_id}/evidence")
+def evidence(project_id: str, root: str = "REQ-ISP-001", depth: int = 2) -> dict:
+    return traceability(_store, root, depth)
+
+
+@app.get("/project/{project_id}/defect-heatmap")
+def heatmap(project_id: str) -> list[dict]:
+    return defect_heatmap(_store)

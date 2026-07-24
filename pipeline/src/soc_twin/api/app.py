@@ -5,7 +5,10 @@
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 
 from ..config import settings
 from ..ontology.store import OntologyStore
@@ -14,6 +17,13 @@ from . import service
 
 app = FastAPI(title="soc-twin read-model", version="0.1.0")
 _store = OntologyStore(settings.database_url)
+_UI = Path(__file__).resolve().parents[3] / "app" / "index.html"
+
+
+@app.get("/")
+def ui() -> FileResponse:
+    """API-연결 read-only 프론트(A0/A1/A4). 원본 프로토타입은 자립형 데모로 별도 보존."""
+    return FileResponse(_UI)
 
 
 @app.get("/health")

@@ -37,5 +37,9 @@ uv run pytest                          # 회귀 테스트 (43 passed)
 
 프론트 전환: 프로토타입 `PROJECTS[]`를 `GET /project/{id}/board` 응답으로 교체(상태머신·렌더 재사용).
 
+**브라우저 UI (실데이터 read-only)**: `soc-twin serve` 후 <http://127.0.0.1:8099/> — API-연결 프론트
+`app/index.html`이 A0 판정·A1 6축 상황판·A4 추적성 이웃·defect 히트맵을 실 파이프라인 데이터로 렌더.
+원본 `../prototypes/*.html`은 자립형 오프라인 데모로 별도 보존(무의존성 유지).
+
 사내 전환 시 바뀌는 것: `connectors/jira.py`·`confluence.py` 구현 + `config/field_map.<project>.yaml`
 실값 + `.env`의 DB 호스트. 매핑·OCEL·스키마·쿼리·KPI는 불변.
